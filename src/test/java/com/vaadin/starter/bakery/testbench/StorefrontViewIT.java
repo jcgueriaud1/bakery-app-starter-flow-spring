@@ -6,6 +6,7 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.vaadin.flow.component.button.testbench.ButtonElement;
@@ -19,37 +20,39 @@ import com.vaadin.starter.bakery.testbench.elements.ui.UsersViewElement;
 import com.vaadin.testing.unified.RequiresTestingTool;
 import com.vaadin.testing.unified.TestingTool;
 import com.vaadin.testing.unified.UnifiedPage;
+import com.vaadin.testing.unified.Viewport;
 import com.vaadin.testing.unified.selenium.TestBenchEscapeHatch;
 
+@Viewport(width = 1024, height = 800)
 public class StorefrontViewIT extends AbstractIT<StorefrontViewElement> {
 
 	@Override
 	protected StorefrontViewElement openView(UnifiedPage page) {
-		// TODO unified: signs in through the login form: unless this test checks the login itself, consider @WithMockUser; to keep the form, page.find(UnifiedLogin.class).login(username, password)
-		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: every test of this class stays on Selenium (order cards), where the form is how it signs in
+		// Escape Hatch kept: LoginViewElement signs in through the form, which posts to Spring Security's /login
 		return openLoginView(page).login("admin@vaadin.com", "admin");
 	}
 
 	@Test
 	@Disabled
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@DisplayName("Adding one item to an order updates its card")
 	public void editOrder(UnifiedPage page) throws Exception {
 		TestBenchEscapeHatch testBench = TestBenchEscapeHatch.of(page);
-		setup(page);
 		StorefrontViewElement storefrontPage = openView(page);
 
 		int orderIndex = 1;
 
 		OrderCardElement order = storefrontPage.getOrderCard(orderIndex);
 		Assertions.assertNotNull(order);
-		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: an order card is drawn by the grid's LitRenderer (OrderCard.getTemplate()), whose markup and cardClick function exist only in a browser
 		int initialCount = Integer.parseInt(order.getGoodsCount(0));
 
-		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: an order card is drawn by the grid's LitRenderer (OrderCard.getTemplate()), whose markup and cardClick function exist only in a browser
 		order.click();
 		ButtonElement editBtn = storefrontPage.getOrderDetails().getEditButton();
 		editBtn.click();
-		// TODO unified: TestBench Escape Hatch: waitUntil(driver -> driver.getCurrentUrl().matches("^(.+)\\/(storefront)\\/[0-9]+\\/(edit)$"))
+		// Escape Hatch kept: the test is @Disabled and stays on Selenium (order cards); a Unified form would be assertThat(page).hasPathMatching("storefront/\\d+/edit")
 		testBench.waitUntil(driver -> driver.getCurrentUrl().matches("^(.+)\\/(storefront)\\/[0-9]+\\/(edit)$"));
 
 		OrderEditorElement orderEditor = storefrontPage.getOrderEditor();
@@ -58,13 +61,13 @@ public class StorefrontViewIT extends AbstractIT<StorefrontViewElement> {
 		orderEditor.review();
 		storefrontPage.getOrderDetails().getSaveButton().click();
 
-		// TODO unified: TestBench Escape Hatch: $(NotificationElement.class)
+		// Escape Hatch kept: the test is @Disabled and stays on Selenium (order cards); a Unified form would be assertThat(page.find(UnifiedNotification.class)).hasTextContaining("was updated")
 		NotificationElement notification = testBench.$(NotificationElement.class).last();
 		Assertions.assertTrue(notification.getText().contains("was updated"));
 
 		order = storefrontPage.getOrderCard(orderIndex);
 		Assertions.assertNotNull(order);
-		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: an order card is drawn by the grid's LitRenderer (OrderCard.getTemplate()), whose markup and cardClick function exist only in a browser
 		int currentCount = Integer.parseInt(order.getGoodsCount(0));
 		Assertions.assertEquals(initialCount + 1, currentCount);
 
@@ -72,14 +75,14 @@ public class StorefrontViewIT extends AbstractIT<StorefrontViewElement> {
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@DisplayName("The new order and order details dialogs open and close, also after visiting Users")
 	public void testDialogs(UnifiedPage page) throws Exception {
-		setup(page);
 		StorefrontViewElement storefrontPage = openView(page);
 		openAllDialogs(storefrontPage);
 
-		// TODO unified: TestBench page object: AppNavigationElement (custom element extending TabsElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium (order cards in openAllDialogs), and the menu returns the TestBench page objects it goes on with
 		UsersViewElement usersPage = storefrontPage.getMenu().navigateToUsers();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium (order cards in openAllDialogs), and the menu returns the TestBench page objects it goes on with
 		storefrontPage = usersPage.getMenu().navigateToStorefront();
 
 		openAllDialogs(storefrontPage);
@@ -109,15 +112,15 @@ public class StorefrontViewIT extends AbstractIT<StorefrontViewElement> {
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@DisplayName("The order editor's text fields show length and required errors")
 	public void testTextFieldValidation(UnifiedPage page) throws Exception {
-		setup(page);
 		StorefrontViewElement storefrontPage = openView(page);
 
 		int orderIndex = new Random().nextInt(10);
 
 		OrderCardElement order = storefrontPage.getOrderCard(orderIndex);
 		Assertions.assertNotNull(order);
-		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: an order card is drawn by the grid's LitRenderer (OrderCard.getTemplate()), whose markup and cardClick function exist only in a browser
 		order.click();
 
 		ButtonElement editBtn = storefrontPage.getOrderDetails().getEditButton();

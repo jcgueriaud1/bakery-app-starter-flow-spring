@@ -2,19 +2,24 @@ package com.vaadin.starter.bakery.testbench;
 
 import java.util.Random;
 
+import static com.vaadin.testing.unified.assertion.UnifiedAssertions.assertThat;
+
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.springframework.security.test.context.support.WithUserDetails;
 import org.junit.jupiter.api.Test;
 
-import com.vaadin.flow.component.tabs.testbench.TabElement;
 import com.vaadin.flow.component.textfield.testbench.EmailFieldElement;
 import com.vaadin.flow.component.textfield.testbench.PasswordFieldElement;
 import com.vaadin.starter.bakery.testbench.elements.ui.StorefrontViewElement;
 import com.vaadin.starter.bakery.testbench.elements.ui.UsersViewElement;
-import com.vaadin.testbench.TestBenchElement;
 import com.vaadin.testing.unified.RequiresTestingTool;
 import com.vaadin.testing.unified.TestingTool;
 import com.vaadin.testing.unified.UnifiedPage;
-import com.vaadin.testing.unified.selenium.TestBenchEscapeHatch;
+import com.vaadin.testing.unified.Viewport;
+import com.vaadin.starter.bakery.ui.views.storefront.StorefrontView;
+import com.vaadin.testing.unified.component.UnifiedLink;
+import com.vaadin.testing.unified.component.UnifiedTabs;
 
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -25,90 +30,91 @@ public class UsersViewIT extends AbstractIT<UsersViewElement> {
 
 	@Override
 	protected UsersViewElement openView(UnifiedPage page) {
-		// TODO unified: signs in through the login form: unless this test checks the login itself, consider @WithMockUser; to keep the form, page.find(UnifiedLogin.class).login(username, password)
-		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the tests using openView stay on Selenium (Crud), where the form is how they sign in
+		// Escape Hatch kept: LoginViewElement signs in through the form, which posts to Spring Security's /login
 		StorefrontViewElement storefront = openLoginView(page).login("admin@vaadin.com", "admin");
-		// TODO unified: TestBench page object: AppNavigationElement (custom element extending TabsElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the menu returns the TestBench page object the Selenium-only Crud tests go on with
 		return storefront.getMenu().navigateToUsers();
 	}
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@Viewport(width = 1024, height = 800)
+	@DisplayName("A user's password is only changed when a valid one is given")
 	public void updatePassword(UnifiedPage page) throws Exception {
-		setup(page);
 		UsersViewElement usersView = openView(page);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertFalse(usersView.getCrud().isEditorOpen());
 
 		String uniqueEmail = "e" + r.nextInt() + "@vaadin.com";
 
 		createUser(usersView, uniqueEmail, "Paul", "Irwin", "Vaadin10", "baker");
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		int rowNum = usersView.getCrud().getGrid().getCell(uniqueEmail).getRow();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		usersView.openRowForEditing(rowNum);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertTrue(usersView.getCrud().isEditorOpen());
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertTrue(usersView.getCrud().isEditorOpen());
 
 		// When opening form the password value must be always empty
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		PasswordFieldElement password = usersView.getPasswordField();
 		Assertions.assertEquals("", password.getValue());
 
 		// Saving any field without changing password should save and close
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		EmailFieldElement emailField = usersView.getEmailField();
 		String newEmail = "foo" + r.nextInt() + "@bar.com";
 		emailField.setValue(newEmail);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		usersView.getCrud().getEditorSaveButton().click();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertFalse(usersView.getCrud().isEditorOpen());
 
 		// Invalid password prevents closing form
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		rowNum = usersView.getCrud().getGrid().getCell(newEmail).getRow();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		usersView.openRowForEditing(rowNum);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		emailField = usersView.getEmailField(); // Requery email field.
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		password = usersView.getPasswordField(); // Requery password field.
 
 		emailField.setValue(uniqueEmail);
 		password.setValue("123");
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		usersView.getCrud().getEditorSaveButton().click();
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertTrue(usersView.getCrud().isEditorOpen());
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		password = usersView.getPasswordField(); // Requery password field.
 
 		// Good password
 		password.setValue("Abc123");
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		usersView.getCrud().getEditorSaveButton().click();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertFalse(usersView.getCrud().isEditorOpen());
 
 		// When reopening the form password field must be empty.
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		rowNum = usersView.getCrud().getGrid().getCell(uniqueEmail).getRow();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		usersView.openRowForEditing(rowNum);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		password = usersView.getPasswordField(); // Requery password field.
 		Assertions.assertEquals("", password.getDomProperty("value"));
 	}
@@ -131,83 +137,81 @@ public class UsersViewIT extends AbstractIT<UsersViewElement> {
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@Viewport(width = 1024, height = 800)
+	@DisplayName("Editing a locked user leaves it in place")
 	public void tryToUpdateLockedEntity(UnifiedPage unifiedPage) throws Exception {
-		setup(unifiedPage);
 		UsersViewElement page = openView(unifiedPage);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		int rowNum = page.getCrud().getGrid().getCell("barista@vaadin.com").getRow();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.openRowForEditing(rowNum);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		PasswordFieldElement field = page.getPasswordField();
 		field.setValue("Abc123");
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.getEmailField().setValue("barista123@vaadin.com");
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.getCrud().getEditorSaveButton().click();
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertEquals(rowNum, page.getCrud().getGrid().getCell("barista@vaadin.com").getRow());
 	}
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@Viewport(width = 1024, height = 800)
+	@DisplayName("Deleting a locked user leaves it in place")
 	public void tryToDeleteLockedEntity(UnifiedPage unifiedPage) throws Exception {
-		setup(unifiedPage);
 		UsersViewElement page = openView(unifiedPage);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		int rowNum = page.getCrud().getGrid().getCell("barista@vaadin.com").getRow();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.openRowForEditing(rowNum);
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertTrue(page.getCrud().isEditorOpen());
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.getCrud().getEditorDeleteButton().click();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.getDeleteConfirmDialog().getConfirmButton().click();
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertEquals(rowNum, page.getCrud().getGrid().getCell("barista@vaadin.com").getRow());
 	}
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@Viewport(width = 1024, height = 800)
+	@DisplayName("Cancelling a changed new user asks to discard changes")
 	public void testCancelConfirmationMessage(UnifiedPage unifiedPage) throws Exception {
-		setup(unifiedPage);
 		UsersViewElement page = openView(unifiedPage);
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.getSearchBar().getCreateNewButton().click();
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.getFirstName().setValue("Some name");
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		page.getCrud().getEditorCancelButton().click();
 
-		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium: it opens, saves, cancels or deletes through the Crud's own edit column and editor buttons, whose events vaadin-crud fires in the browser (on Browserless they do nothing; no UnifiedCrud Wrapper)
 		Assertions.assertEquals(page.getDiscardConfirmDialog().getHeaderText(), "Discard changes");
 	}
 
 	@Test
-	@RequiresTestingTool(TestingTool.SELENIUM)
+	@WithUserDetails("barista@vaadin.com")
+	@DisplayName("A barista sees no Users tab and gets the not-found page at /users")
 	public void accessDenied(UnifiedPage page) throws Exception {
-		TestBenchEscapeHatch testBench = TestBenchEscapeHatch.of(page);
-		setup(page);
-		// TODO unified: signs in through the login form: unless this test checks the login itself, consider @WithMockUser; to keep the form, page.find(UnifiedLogin.class).login(username, password)
-		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
-		StorefrontViewElement storefront = openLoginView(page).login("barista@vaadin.com", "barista");
-		// TODO unified: TestBench page object: AppNavigationElement (custom element extending TabsElement): write a Wrapper or convert the page object
-		Assertions.assertEquals(3, storefront.getMenu().$(TabElement.class).all().size());
+		// given
+		page.navigate(StorefrontView.class);
+		assertThat(page.find(UnifiedTabs.class)).hasTabs("Storefront", "Dashboard", "Logout");
 
-		// TODO unified: navigation to APP_URL + "users": not a local application URL the recipe can read; use page.navigate("<path>")
-		// TODO unified: TestBench Escape Hatch: getDriver()
-		testBench.getDriver().get(APP_URL + "users");
-		// TODO unified: TestBench Escape Hatch: $("vaadin-app-layout > div > a")
-		TestBenchElement link404 = testBench.$("vaadin-app-layout > div > a").waitForFirst();
+		// when
+		page.navigate("users");
 
-		Assertions.assertEquals("Go to the front page.", link404.getText());
+		// then
+		assertThat(page.find(UnifiedLink.class).withText("Go to the front page.")).isVisible();
 	}
 }

@@ -1,71 +1,73 @@
 package com.vaadin.starter.bakery.testbench;
 
+import static com.vaadin.testing.unified.assertion.UnifiedAssertions.assertThat;
+
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.test.context.support.WithUserDetails;
 
 import com.vaadin.starter.bakery.testbench.elements.ui.DashboardViewElement;
 import com.vaadin.starter.bakery.testbench.elements.ui.LoginViewElement;
 import com.vaadin.starter.bakery.testbench.elements.ui.StorefrontViewElement;
+import com.vaadin.starter.bakery.ui.views.storefront.StorefrontView;
 import com.vaadin.testing.unified.RequiresTestingTool;
 import com.vaadin.testing.unified.TestingTool;
 import com.vaadin.testing.unified.UnifiedPage;
+import com.vaadin.testing.unified.Viewport;
+import com.vaadin.testing.unified.component.UnifiedLogin;
 import com.vaadin.testing.unified.selenium.TestBenchEscapeHatch;
 
 public class LoginIT extends AbstractIT<LoginViewElement> {
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@Viewport(width = 1024, height = 800)
+	@DisplayName("The login form asks for an Email and signs a barista in")
 	public void loginWorks(UnifiedPage page) throws Exception {
-		setup(page);
 		LoginViewElement loginView = openLoginView(page);
-		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: UnifiedLogin can't read the username field's label, and the form posts to Spring Security's /login, which Browserless can't submit
 		Assertions.assertEquals("Email", loginView.getUsernameLabel());
-		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the form posts to Spring Security's /login, which Browserless can't submit (this test checks the login itself)
 		loginView.login("barista@vaadin.com", "barista");
 	}
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@Viewport(width = 1024, height = 800)
+	@DisplayName("Logging out returns the user to the login page")
 	public void logout(UnifiedPage page) throws Exception {
 		TestBenchEscapeHatch testBench = TestBenchEscapeHatch.of(page);
-		setup(page);
 		LoginViewElement loginView = openLoginView(page);
-		// TODO unified: signs in through the login form: unless this test checks the login itself, consider @WithMockUser; to keep the form, page.find(UnifiedLogin.class).login(username, password)
-		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: the test stays on Selenium (logout below), where the form is how it signs in
+		// Escape Hatch kept: LoginViewElement signs in through the form, which posts to Spring Security's /login
 		StorefrontViewElement storefront = loginView.login("barista@vaadin.com", "barista");
-		// TODO unified: TestBench page object: AppNavigationElement (custom element extending TabsElement): write a Wrapper or convert the page object
+		// Escape Hatch kept: logout is Spring Security's session logout plus a page reload; on Browserless the @WithUserDetails user stays signed in and the page stays at "" instead of reaching /login
 		storefront.getMenu().logout();
-		// TODO unified: TestBench Escape Hatch: getDriver()
+		// Escape Hatch kept: checks the URL after the browser followed Spring Security's redirect, which only a real browser does
 		Assertions.assertTrue(testBench.getDriver().getCurrentUrl().endsWith("login"));
 	}
 
 	@Test
 	@RequiresTestingTool(TestingTool.SELENIUM)
+	@Viewport(width = 1024, height = 800)
+	@DisplayName("Signing in after opening the dashboard lands on the dashboard")
 	public void loginToNotDefaultUrl(UnifiedPage page) throws Exception {
-		TestBenchEscapeHatch testBench = TestBenchEscapeHatch.of(page);
-		setup(page);
-		// TODO unified: TestBench Escape Hatch: getDriver()
-		LoginViewElement loginView = openLoginView(page, testBench.getDriver(), APP_URL + "dashboard");
-		// TODO unified: signs in through the login form: unless this test checks the login itself, consider @WithMockUser; to keep the form, page.find(UnifiedLogin.class).login(username, password)
-		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
+		LoginViewElement loginView = openLoginView(page, "dashboard");
+		// Escape Hatch kept: this test checks the login itself (back to the requested URL), and the form posts to Spring Security's /login, which Browserless can't submit
+		// Escape Hatch kept: LoginViewElement signs in through the form, which posts to Spring Security's /login
 		DashboardViewElement dashboard = loginView.login("admin@vaadin.com", "admin", DashboardViewElement.class);
 		Assertions.assertNotNull(dashboard);
 	}
 
 	@Test
-	@RequiresTestingTool(TestingTool.SELENIUM)
+	@WithUserDetails("admin@vaadin.com")
+	@DisplayName("A signed-in user opening the login page is forwarded to the storefront")
 	public void openLoginAfterLoggedIn(UnifiedPage page) throws Exception {
-		TestBenchEscapeHatch testBench = TestBenchEscapeHatch.of(page);
-		setup(page);
-		loginToNotDefaultUrl(page);
 		// Navigating to /login after user is logged in will forward to storefront view
-		// TODO unified: navigation to APP_URL + "login": not a local application URL the recipe can read; use page.navigate("<path>")
-		// TODO unified: TestBench Escape Hatch: getDriver()
-		testBench.getDriver().get(APP_URL + "login");
-		// TODO unified: TestBench Escape Hatch: $(StorefrontViewElement.class), a custom element: write a Wrapper for it (ADR 0003)
-		testBench.$(StorefrontViewElement.class).onPage().waitForFirst();
-		// TODO unified: TestBench Escape Hatch: $(LoginViewElement.class)
-		Assertions.assertTrue(testBench.$(LoginViewElement.class).all().isEmpty());
+		page.navigate("login");
+		assertThat(page).isAt(StorefrontView.class);
+		assertThat(page.find(UnifiedLogin.class)).doesNotExist();
 	}
 
 	@Override
