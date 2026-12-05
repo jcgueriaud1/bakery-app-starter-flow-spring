@@ -112,6 +112,11 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>org.vaadin.addons</groupId>
+            <artifactId>unified-test-selenium</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
             <scope>provided</scope>
@@ -161,7 +166,7 @@
         <!-- Testing -->
         <dependency>
             <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-testbench-junit5</artifactId>
+            <artifactId>vaadin-testbench-junit6</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -195,6 +200,7 @@
              Execute mvn verify -Pit to run integration tests -->
         <profile>
             <id>it</id>
+            <!-- TODO unified: this profile sets TestBench grid or Sauce Labs settings (com.vaadin.testbench.Parameters.runLocally). The Unified Selenium adapter reads none of them and has no remote grid (#645): the migrated tests run a local browser. -->
             <activation>
                 <property>
                     <name>it</name>
@@ -240,6 +246,7 @@
                             <enableAssertions>true</enableAssertions>
                             <systemPropertyVariables>
                                 <com.vaadin.testbench.Parameters.runLocally>chrome</com.vaadin.testbench.Parameters.runLocally>
+                                <vaadin.testing.evidence-dir>${project.build.directory}/failsafe-reports/unified-evidence</vaadin.testing.evidence-dir>
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>
@@ -249,6 +256,7 @@
 
         <profile>
             <id>it-saucelabs</id>
+            <!-- TODO unified: this profile sets TestBench grid or Sauce Labs settings (sauce.options, sauce.user, sauce.sauceAccessKey, com.vaadin.testbench.Parameters.gridBrowsers, sauceUsername, sauceAccessKey). The Unified Selenium adapter reads none of them and has no remote grid (#645): the migrated tests run a local browser. -->
             <properties>
                 <sauce.options>--tunnel-identifier ${maven.build.timestamp}</sauce.options>
                 <maven.build.timestamp.format>yyyy-MM-dd'T'HHmmss.SSSZ</maven.build.timestamp.format>
@@ -295,6 +303,7 @@
                                 <sauce.sauceAccessKey>${sauce.sauceAccessKey}</sauce.sauceAccessKey>
                                 <sauce.options>${sauce.options}</sauce.options>
                                 <com.vaadin.testbench.Parameters.gridBrowsers>${com.vaadin.testbench.Parameters.gridBrowsers}</com.vaadin.testbench.Parameters.gridBrowsers>
+                                <vaadin.testing.evidence-dir>${project.build.directory}/failsafe-reports/unified-evidence</vaadin.testing.evidence-dir>
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>
@@ -342,6 +351,7 @@
              Execute: mvn verify -Pit-native -->
         <profile>
             <id>it-native</id>
+            <!-- TODO unified: this profile sets TestBench grid or Sauce Labs settings (com.vaadin.testbench.Parameters.runLocally). The Unified Selenium adapter reads none of them and has no remote grid (#645): the migrated tests run a local browser. -->
             <build>
                 <plugins>
                     <plugin>
@@ -360,6 +370,7 @@
                             <enableAssertions>true</enableAssertions>
                             <systemPropertyVariables>
                                 <com.vaadin.testbench.Parameters.runLocally>chrome</com.vaadin.testbench.Parameters.runLocally>
+                                <vaadin.testing.evidence-dir>${project.build.directory}/failsafe-reports/unified-evidence</vaadin.testing.evidence-dir>
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>

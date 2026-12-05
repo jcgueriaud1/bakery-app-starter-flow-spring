@@ -6,6 +6,7 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import com.vaadin.flow.component.button.testbench.ButtonElement;
 import com.vaadin.flow.component.notification.testbench.NotificationElement;
@@ -15,30 +16,41 @@ import com.vaadin.starter.bakery.testbench.elements.ui.OrderItemEditorElement;
 import com.vaadin.starter.bakery.testbench.elements.ui.StorefrontViewElement;
 import com.vaadin.starter.bakery.testbench.elements.ui.StorefrontViewElement.OrderEditorElement;
 import com.vaadin.starter.bakery.testbench.elements.ui.UsersViewElement;
-import com.vaadin.testbench.BrowserTest;
+import com.vaadin.testing.unified.RequiresTestingTool;
+import com.vaadin.testing.unified.TestingTool;
+import com.vaadin.testing.unified.UnifiedPage;
+import com.vaadin.testing.unified.selenium.TestBenchEscapeHatch;
 
 public class StorefrontViewIT extends AbstractIT<StorefrontViewElement> {
 
 	@Override
-	protected StorefrontViewElement openView() {
-		return openLoginView().login("admin@vaadin.com", "admin");
+	protected StorefrontViewElement openView(UnifiedPage page) {
+		// TODO unified: signs in through the login form: unless this test checks the login itself, consider @WithMockUser; to keep the form, page.find(UnifiedLogin.class).login(username, password)
+		// TODO unified: TestBench page object: LoginViewElement (custom element extending LoginOverlayElement): write a Wrapper or convert the page object
+		return openLoginView(page).login("admin@vaadin.com", "admin");
 	}
 
-	@BrowserTest
+	@Test
 	@Disabled
-	public void editOrder() {
-		StorefrontViewElement storefrontPage = openView();
+	@RequiresTestingTool(TestingTool.SELENIUM)
+	public void editOrder(UnifiedPage page) throws Exception {
+		TestBenchEscapeHatch testBench = TestBenchEscapeHatch.of(page);
+		setup(page);
+		StorefrontViewElement storefrontPage = openView(page);
 
 		int orderIndex = 1;
 
 		OrderCardElement order = storefrontPage.getOrderCard(orderIndex);
 		Assertions.assertNotNull(order);
+		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
 		int initialCount = Integer.parseInt(order.getGoodsCount(0));
 
+		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
 		order.click();
 		ButtonElement editBtn = storefrontPage.getOrderDetails().getEditButton();
 		editBtn.click();
-		waitUntil(driver -> driver.getCurrentUrl().matches("^(.+)\\/(storefront)\\/[0-9]+\\/(edit)$"));
+		// TODO unified: TestBench Escape Hatch: waitUntil(driver -> driver.getCurrentUrl().matches("^(.+)\\/(storefront)\\/[0-9]+\\/(edit)$"))
+		testBench.waitUntil(driver -> driver.getCurrentUrl().matches("^(.+)\\/(storefront)\\/[0-9]+\\/(edit)$"));
 
 		OrderEditorElement orderEditor = storefrontPage.getOrderEditor();
 		orderEditor.getOrderItemEditor(0).clickAmountFieldPlus();
@@ -46,22 +58,28 @@ public class StorefrontViewIT extends AbstractIT<StorefrontViewElement> {
 		orderEditor.review();
 		storefrontPage.getOrderDetails().getSaveButton().click();
 
-		NotificationElement notification = $(NotificationElement.class).last();
+		// TODO unified: TestBench Escape Hatch: $(NotificationElement.class)
+		NotificationElement notification = testBench.$(NotificationElement.class).last();
 		Assertions.assertTrue(notification.getText().contains("was updated"));
 
 		order = storefrontPage.getOrderCard(orderIndex);
 		Assertions.assertNotNull(order);
+		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
 		int currentCount = Integer.parseInt(order.getGoodsCount(0));
 		Assertions.assertEquals(initialCount + 1, currentCount);
 
 	}
 
-	@BrowserTest
-	public void testDialogs() {
-		StorefrontViewElement storefrontPage = openView();
+	@Test
+	@RequiresTestingTool(TestingTool.SELENIUM)
+	public void testDialogs(UnifiedPage page) throws Exception {
+		setup(page);
+		StorefrontViewElement storefrontPage = openView(page);
 		openAllDialogs(storefrontPage);
 
+		// TODO unified: TestBench page object: AppNavigationElement (custom element extending TabsElement): write a Wrapper or convert the page object
 		UsersViewElement usersPage = storefrontPage.getMenu().navigateToUsers();
+		// TODO unified: TestBench page object: UsersViewElement (custom element extending TestBenchElement): write a Wrapper or convert the page object
 		storefrontPage = usersPage.getMenu().navigateToStorefront();
 
 		openAllDialogs(storefrontPage);
@@ -89,14 +107,17 @@ public class StorefrontViewIT extends AbstractIT<StorefrontViewElement> {
 		Assertions.assertFalse(storefrontPage.getDialog().get().isOpen());
 	}
 
-	@BrowserTest
-	public void testTextFieldValidation() {
-		StorefrontViewElement storefrontPage = openView();
+	@Test
+	@RequiresTestingTool(TestingTool.SELENIUM)
+	public void testTextFieldValidation(UnifiedPage page) throws Exception {
+		setup(page);
+		StorefrontViewElement storefrontPage = openView(page);
 
 		int orderIndex = new Random().nextInt(10);
 
 		OrderCardElement order = storefrontPage.getOrderCard(orderIndex);
 		Assertions.assertNotNull(order);
+		// TODO unified: TestBench page object: OrderCardElement (custom element extending DivElement): write a Wrapper or convert the page object
 		order.click();
 
 		ButtonElement editBtn = storefrontPage.getOrderDetails().getEditButton();
