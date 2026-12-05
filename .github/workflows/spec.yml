@@ -23,9 +23,9 @@ jobs:
           java-version: 21
           cache: maven
       - name: Generated tests on Browserless
-        run: mvn -B test -Dtest='*SpecTest' -Dmaven.test.failure.ignore=true
+        run: mvn -B test -Dtest='*SpecTest,*IT' -Dmaven.test.failure.ignore=true
       - name: Spec Coverage
-        run: python3 unified-testing-tool/spike-tools/spec_coverage.py . src/test/java/com/vaadin/starter/bakery/generated >> "$GITHUB_STEP_SUMMARY"
+        run: python3 unified-testing-tool/spike-tools/spec_coverage.py . src/test/java/com/vaadin/starter/bakery/generated --existing >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
