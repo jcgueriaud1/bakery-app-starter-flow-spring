@@ -1,0 +1,33 @@
+# Spike for parttio/unified-testing-tool#863: run the tests generated from the Behaviour Spec on Browserless and
+# write Spec Coverage to the job summary. A Failing scenario that the spec's Findings explain (a known application
+# defect) does not fail the job; the coverage table says which scenarios fail.
+name: Behaviour Spec
+on:
+  push:
+    branches: [spike]
+  workflow_dispatch:
+jobs:
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: parttio/unified-testing-tool
+          ref: spike/generation
+          path: unified-testing-tool
+          sparse-checkout: spike-tools
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Generated tests on Browserless
+        run: mvn -B test -Dtest='*SpecTest' -Dmaven.test.failure.ignore=true
+      - name: Spec Coverage
+        run: python3 unified-testing-tool/spike-tools/spec_coverage.py . src/test/java/com/vaadin/starter/bakery/generated >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unified-evidence
+          path: target/surefire-reports/unified-evidence
